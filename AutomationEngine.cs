@@ -703,7 +703,25 @@ namespace VictronEasyManager
         {
             ushort[] ac = client.ReadHoldingRegisters<ushort>(100, 817, 6).ToArray();   // 817-819 AC-Last, 820-822 Netz
             ushort[] bat = client.ReadHoldingRegisters<ushort>(100, 840, 4).ToArray();  // 840 Spannung, 842 Leistung, 843 SOC
-            ushort pvRaw = client.ReadHoldingRegisters<ushort>(100, 850, 1).ToArray()[0];
+            ushort pvRaw = client.ReadHoldingRegisters<ushort>(100, 850, 1).ToArray()[0]; // 850 DC-PV (MPPT)
+
+            double dcPv = SwapBytes(pvRaw);
+            if (dcPv == 0xFFFF) dcPv = 0;
+
+            double acPv = 0;
+            try
+            {
+                // 808-810: AC-PV Ausgang (AC-Out), 811-813: AC-PV Netz (AC-In / PvOnGrid), 814-816: AC-PV Generator
+                ushort[] pvAc = client.ReadHoldingRegisters<ushort>(100, 808, 9).ToArray();
+                for (int i = 0; i < pvAc.Length; i++)
+                {
+                    ushort val = SwapBytes(pvAc[i]);
+                    if (val != 0xFFFF) acPv += val;
+                }
+            }
+            catch { /* Falls keine AC-PV-Register vorhanden sind, bleibt acPv = 0 */ }
+
+            double totalPv = dcPv + acPv;
 
             double ac1 = SwapBytes(ac[0]), ac2 = SwapBytes(ac[1]), ac3 = SwapBytes(ac[2]);
             double g1 = (short)SwapBytes(ac[3]), g2 = (short)SwapBytes(ac[4]), g3 = (short)SwapBytes(ac[5]);
@@ -712,7 +730,7 @@ namespace VictronEasyManager
             double battPower = (short)SwapBytes(bat[2]);   // + laden / - entladen
             double soc = SwapBytes(bat[3]);
 
-            return new VictronData(soc, voltage, g1 + g2 + g3, SwapBytes(pvRaw), ac1 + ac2 + ac3,
+            return new VictronData(soc, voltage, g1 + g2 + g3, totalPv, ac1 + ac2 + ac3,
                                    g1, g2, g3, ac1, ac2, ac3, battPower);
         }
 
