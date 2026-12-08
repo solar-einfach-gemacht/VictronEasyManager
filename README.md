@@ -80,4 +80,4 @@ Dieses Projekt ist Open Source. Fühle dich frei, den Code zu studieren, Pull Re
 - 🧪 **Feedback gesucht:** Wallboxen (go-e, KEBA, Heidelberg, openWB 1 & 2), my-PV Heizstab, 3-Phasen-Kaskade
 
 Du nutzt eine dieser Wallboxen oder einen Heizstab mit dem VictronEasyManager?  
-👉 **[Hier kurz Rückmeldung geben (Sammel-Issue)]([](https://github.com/solar-einfach-gemacht/VictronEasyManager/issues/2)](https://github.com/solar-einfach-gemacht/VictronEasyManager/issues/2)** – jedes kurze „Läuft!“ oder Fehlerbild hilft enorm weiter!
+👉 **[Hier kurz Rückmeldung geben (Sammel-Issue)](https://github.com/solar-einfach-gemacht/VictronEasyManager/issues/2)** – jedes kurze „Läuft!“ oder Fehlerbild hilft enorm weiter!
