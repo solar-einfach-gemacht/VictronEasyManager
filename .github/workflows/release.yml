@@ -1,0 +1,64 @@
+name: Build & Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versionsnummer (z.B. v1.0.3)'
+        required: true
+        default: 'v1.0.3'
+      notes:
+        description: 'Was ist neu? (Release-Beschreibung)'
+        required: false
+        default: 'Gesamt-PV inkl. AC-gekoppelter PV (Register 808-816) korrigiert'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Code laden
+        uses: actions/checkout@v7
+
+      - name: .NET 8 einrichten
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Alle 3 Versionen bauen
+        run: |
+          set -e
+          PROJ=$(find . -name "*.csproj" | head -n 1)
+          echo "Gefundenes Projekt: $PROJ"
+          mkdir -p release_files
+
+          dotnet publish "$PROJ" -c Release -r win-x64 --self-contained true \
+            -p:AssemblyName=VictronEasyManager -p:PublishSingleFile=true \
+            -p:EnableCompressionInSingleFile=true -p:DebugType=None \
+            -p:DebugSymbols=false -o out/win-x64
+          cp out/win-x64/VictronEasyManager.exe release_files/VictronEasyManager.exe
+
+          dotnet publish "$PROJ" -c Release -r linux-arm64 --self-contained true \
+            -p:AssemblyName=VictronEasyManager -p:PublishSingleFile=true \
+            -p:EnableCompressionInSingleFile=true -p:DebugType=None \
+            -p:DebugSymbols=false -o out/linux-arm64
+          cp out/linux-arm64/VictronEasyManager release_files/VictronEasyManager-linux-arm64
+
+          dotnet publish "$PROJ" -c Release -r linux-arm --self-contained true \
+            -p:AssemblyName=VictronEasyManager -p:PublishSingleFile=true \
+            -p:EnableCompressionInSingleFile=true -p:DebugType=None \
+            -p:DebugSymbols=false -o out/linux-arm
+          cp out/linux-arm/VictronEasyManager release_files/VictronEasyManager-linux-arm
+
+          ls -lh release_files
+
+      - name: GitHub Release erstellen
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ inputs.version }}
+          name: ${{ inputs.version }}
+          body: ${{ inputs.notes }}
+          files: release_files/*
