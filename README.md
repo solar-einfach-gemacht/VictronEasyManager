@@ -73,3 +73,11 @@ Die Kaskaden-Funktion schaltet Heizstäbe sanft in bis zu 3 Stufen hoch. Der **"
 
 ## 🤝 Mitmachen
 Dieses Projekt ist Open Source. Fühle dich frei, den Code zu studieren, Pull Requests zu erstellen oder in den "Issues" Feedback zu den Beta-Geräten (Wallbox / my-PV) zu geben!
+
+## 🔌 Unterstützte Geräte & Praxistests
+
+- ✅ **Im Echtbetrieb bestätigt:** Shelly, Tasmota, myStrom (über benutzerdefinierte HTTP-URLs)
+- 🧪 **Feedback gesucht:** Wallboxen (go-e, KEBA, Heidelberg, openWB 1 & 2), my-PV Heizstab, 3-Phasen-Kaskade
+
+Du nutzt eine dieser Wallboxen oder einen Heizstab mit dem VictronEasyManager?  
+👉 **[Hier kurz Rückmeldung geben (Sammel-Issue)](HIER_LINK_EINFUEGEN)** – jedes kurze „Läuft!“ oder Fehlerbild hilft enorm weiter!
